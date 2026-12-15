@@ -1048,10 +1048,10 @@ with t5:
             "piloto y compararlo con uno sin campaña.")
 
     # Moodboard de la campaña (imágenes generadas con IA, carpeta img/)
-    CAMPANA = [("campana_cafe.jpg", "center", "01 · Campaña", "«En Pana Bank no eres un número, eres un pana.»"),
-               ("tarjeta_cajon.jpg", "center", "01 · Campaña", "«¿Tu tarjeta está en el cajón? Sácala, tenemos algo para ti.»"),
-               ("servicio_agente.jpg", "68% center", "02 · Servicio", "«A la primera, como un buen pana.»"),
-               ("oferta_datos.jpg", "center", "03 · Data", "«Te conocemos: te ofrecemos lo que sí usas.»")]
+    CAMPANA = [("Café quiteño al atardecer.png", "center", "01 · Campaña", "«En Pana Bank no eres un número, eres un pana.»"),
+               ("tarjeta cajon.png", "center", "01 · Campaña", "«¿Tu tarjeta está en el cajón? Sácala, tenemos algo para ti.»"),
+               ("Agente sonriente de Pana Bank.png", "68% center", "02 · Servicio", "«A la primera, como un buen pana.»"),
+               ("uso de datos.png", "center", "03 · Data", "«Te conocemos: te ofrecemos lo que sí usas.»")]
     fotos = [(imagen_b64(Path(__file__).parent / "img" / f), pos, tag, txt) for f, pos, tag, txt in CAMPANA]
     if any(b for b, *_ in fotos):
         st.markdown("#### Así se vería la campaña «Pana de verdad»")
@@ -1060,7 +1060,7 @@ with t5:
         cols = st.columns(4)
         for col, (b, pos, tag, txt) in zip(cols, fotos):
             if b:
-                col.markdown(f"<div class='foto-camp'><img src='data:image/jpeg;base64,{b}' "
+                col.markdown(f"<div class='foto-camp'><img src='data:image/png;base64,{b}' "
                              f"style='object-position:{pos}'><div class='foto-tag'>{tag}</div>"
                              f"<div class='foto-txt'>{txt}</div></div>", unsafe_allow_html=True)
 
