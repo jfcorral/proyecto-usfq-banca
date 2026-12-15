@@ -108,6 +108,10 @@ div[data-testid="stVerticalBlockBorderWrapper"], div[data-testid="stVerticalBloc
 .reco-num {font-size:2.2rem; font-weight:800; color:$AZUL; line-height:1; min-width:3rem; white-space:nowrap;}
 .reco-t {font-weight:800; font-size:1.02rem; margin-bottom:4px; color:$TINTA;}
 .reco-x {color:$TINTA; line-height:1.5;}
+.reco-t {font-size:1.12rem !important;}
+.reco-lbl {font-size:.68rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:$AZUL; margin:12px 0 4px 0;}
+.reco-ul {margin:0; padding-left:1.1rem; color:$TINTA; line-height:1.5;}
+.reco-ul li {margin-bottom:4px;}
 
 .senal {background:#FFFFFF; border:1px solid #E6EAF2; border-radius:26px; padding:48px 22px 20px 22px; margin:38px 0 10px 0;
         position:relative; text-align:center; box-shadow:0 12px 30px rgba(10,26,63,.06);}
@@ -986,33 +990,54 @@ with t5:
     tasa_alerta = d[d.Senales >= 2].Cancelo.mean()
     t_aleja = tp.loc["Pana que se aleja", "tasa"]
     t_ocasion = tp.loc["Pana de ocasión", "tasa"]
+    # Dato del mapa de calor (pestaña «¿Los productos protegen?»): la celda con más cancelación
+    gm = d.groupby(["Contacts_Count_12_mon", "Total_Relationship_Count"])["Cancelo"].agg(["sum", "size"])
+    gm = gm[gm["size"] >= 30]
+    dato_seis = ""
+    if len(gm):
+        cc, pp = (gm["sum"] / gm["size"]).idxmax()
+        fila = gm.loc[(cc, pp)]
+        dato_seis = (f" En el mapa de calor, con {pp} producto{'s' if pp > 1 else ''} y {cc} contactos "
+                     f"cancelaron <b>{int(fila['sum']):,} de {int(fila['size']):,}</b> clientes.")
+    brecha_txt = (f"La brecha por ingreso, edad o género es de solo <b>{dem.Brecha.max():.0f} pts</b> "
+                  f"(vs <b>{comp.Brecha.max():.0f} pts</b> del comportamiento): la campaña no se segmenta "
+                  f"por demografía. " if len(dem) and len(comp) else "")
     recos = [
-        (f"Dirigir la campaña a los {len(rescatar):,} panas activos por rescatar.",
-         f"«Pana que se aleja» cancela el {pc(t_aleja)} y «Pana de ocasión» el {pc(t_ocasion)}, frente a "
-         f"{pc(d.Cancelo.mean())} en general. Juntos concentran el {share_c:.0%} de las cancelaciones."),
-        ("Incentivar el uso frecuente de la tarjeta.",
-         f"Con 60 transacciones o menos cancela el {pc(bajo)}; con más de 60, el {pc(alto)}."),
-        ("Convertir al «Pana de ocasión» en usuario diario.",
-         f"Gasta mucho pero en pocas compras y aun así cancela el {pc(t_ocasion)}: ofrecerle débitos "
-         f"recurrentes y cuotas para que la tarjeta sea su medio de pago habitual."),
-        ("Probar la oferta de un segundo o tercer producto.",
-         f"Con 1 o 2 productos cancela el {pc(pocos)}; con 3 o más, el {pc(muchos)}."),
-        ("Atender primero a quien contacta al banco 4 veces o más.",
-         f"Cancela el {pc(alto_c)}; con 0 o 1 contactos, el {pc(bajo_c)}."),
+        ("Una campaña de marca cercana: «Pana de verdad»",
+         f"{brecha_txt}Los años no crean lealtad (con más de 4 años cancela el <b>{pc(antiguos)}</b>), "
+         f"pero el vínculo sí: sin anclas cancela el <b>{pc(sin_anclas)}</b> y con 3 o más, el "
+         f"<b>{pc(con_anclas)}</b>.",
+         ["Campaña emocional con historias reales de clientes y orgullo local, al estilo de las campañas "
+          "cercanas de bancos ecuatorianos como Banco Guayaquil.",
+          f"Dirigirla primero a los <b>{len(rescatar):,} panas activos por rescatar</b>, que concentran el "
+          f"<b>{share_c:.0%}</b> de las cancelaciones.",
+          f"Premiar el hábito con «Pana Puntos» por usar la tarjeta cada semana: con más de 60 "
+          f"transacciones cancela el <b>{pc(alto)}</b>; con 60 o menos, el <b>{pc(bajo)}</b>."]),
+        ("Mejorar el servicio al cliente",
+         f"Cada contacto sube la cancelación: con 0 o 1 contactos cancela el <b>{pc(bajo_c)}</b>; con 4 o "
+         f"más, el <b>{pc(alto_c)}</b>.{dato_seis}",
+         ["Resolver en el primer contacto: menos llamadas repetidas.",
+          "Al tercer contacto, pasar al cliente a un «pana asesor» que le dé seguimiento y lo llame de vuelta.",
+          "Medir la satisfacción (NPS) después de cada llamada para saber por qué llama el cliente."]),
+        ("Monitorear la data y personalizar la oferta",
+         f"El <b>{vals[2] / max(vals[0], 1):.0%}</b> de quienes cancelaron ya tenía 2 o más señales: el "
+         f"riesgo se ve venir. Con 2+ señales cancela el <b>{pc(tasa_alerta)}</b>, y hoy hay "
+         f"<b>{len(riesgo):,}</b> clientes activos en esa situación.",
+         ["Tablero mensual con las señales de alerta y el tipo de pana de cada cliente; alerta automática "
+          "al primer mes sin uso.",
+          f"Oferta según el pana: al «Pana de ocasión» (cancela el <b>{pc(t_ocasion)}</b>) débitos "
+          f"recurrentes y cuotas; al «Pana que se aleja» (<b>{pc(t_aleja)}</b>) un beneficio de reactivación.",
+          f"Ofrecer un segundo o tercer producto: con 1 o 2 cancela el <b>{pc(pocos)}</b>; con 3 o más, "
+          f"el <b>{pc(muchos)}</b>.",
+          "Probar cada acción con un grupo piloto y compararlo con uno sin campaña."]),
     ]
-    if len(dem) and len(comp):
-        recos.append(("No segmentar la campaña por ingreso, edad ni género.",
-                      f"Su brecha máxima es de {dem.Brecha.max():.0f} puntos; la del comportamiento "
-                      f"llega a {comp.Brecha.max():.0f}. Los clientes con 2+ señales cancelan el "
-                      f"{pc(tasa_alerta)}."))
-    recos.append(("Construir el vínculo con la campaña de marca «Pana de verdad».",
-                  f"Los años no crean lealtad: con más de 4 años en el banco cancela el {pc(antiguos)}. "
-                  f"El vínculo sí: sin anclas cancela el {pc(sin_anclas)} y con 3 o más, el {pc(con_anclas)}. "
-                  f"La campaña une la experiencia en llamadas, el hábito y una marca cercana."))
     with c2:
-        for i, (titulo, texto) in enumerate(recos, 1):
+        for i, (titulo, porque, acciones) in enumerate(recos, 1):
+            items = "".join(f"<li>{x}</li>" for x in acciones)
             st.markdown(f"<div class='reco'><div class='reco-num'>{i:02d}</div><div>"
-                        f"<div class='reco-t'>{titulo}</div><div class='reco-x'>{texto}</div></div></div>",
+                        f"<div class='reco-t'>{titulo}</div>"
+                        f"<div class='reco-lbl'>Por qué</div><div class='reco-x'>{porque}</div>"
+                        f"<div class='reco-lbl'>Cómo</div><ul class='reco-ul'>{items}</ul></div></div>",
                         unsafe_allow_html=True)
     nota(d, "Son asociaciones, no prueban causa: conviene probar la campaña con un grupo "
             "piloto y compararlo con uno sin campaña.")
