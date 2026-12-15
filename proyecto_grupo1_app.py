@@ -52,6 +52,9 @@ html, body, .stApp, .stApp p, .stApp li, .stApp label, .stApp input {font-family
 section[data-testid="stSidebar"] {background:$FONDO;}
 section[data-testid="stSidebar"] [data-baseweb="tag"] {background:$AZUL !important; border-radius:999px;}
 .side-logo {margin:.2rem 0 1.4rem 0;}
+.foto-camp img {width:100%; height:300px; object-fit:cover; border-radius:14px; display:block;}
+.foto-tag {color:$CORAL; font-weight:700; font-size:.78rem; letter-spacing:.04em; text-transform:uppercase; margin-top:.6rem;}
+.foto-txt {color:$TINTA; font-size:.95rem; line-height:1.35; margin-top:.2rem;}
 .side-logo img {width:170px;}
 [data-testid="stSlider"] [role="slider"] {background-color:$AZUL !important; box-shadow:none !important;}
 [data-testid="stSlider"] [data-testid="stSliderThumbValue"] p {color:$AZUL !important; font-weight:700;}
@@ -423,6 +426,8 @@ with st.sidebar.expander("Fuentes y uso de IA"):
                 "https://www.kaggle.com/datasets/sakshigoyal7/credit-card-customers")
     st.markdown("**IA:** Anthropic. (2026). *Claude* (Claude Opus 5.5) "
                 "[Modelo de lenguaje grande]. https://claude.ai")
+    st.markdown("**Imágenes de la campaña:** generadas con inteligencia artificial a partir de "
+                "prompts del grupo; son bocetos ilustrativos, no fotografías reales.")
 
 # ---------- 4. Encabezado ----------
 logo_hero = (f"<img class='hero-logo' src='data:image/png;base64,{logo_blanco}'>" if logo_blanco
@@ -1041,3 +1046,21 @@ with t5:
                         unsafe_allow_html=True)
     nota(d, "Son asociaciones, no prueban causa: conviene probar la campaña con un grupo "
             "piloto y compararlo con uno sin campaña.")
+
+    # Moodboard de la campaña (imágenes generadas con IA, carpeta img/)
+    CAMPANA = [("campana_cafe.jpg", "center", "01 · Campaña", "«En Pana Bank no eres un número, eres un pana.»"),
+               ("tarjeta_cajon.jpg", "center", "01 · Campaña", "«¿Tu tarjeta está en el cajón? Sácala, tenemos algo para ti.»"),
+               ("servicio_agente.jpg", "68% center", "02 · Servicio", "«A la primera, como un buen pana.»"),
+               ("oferta_datos.jpg", "center", "03 · Data", "«Te conocemos: te ofrecemos lo que sí usas.»")]
+    fotos = [(imagen_b64(Path(__file__).parent / "img" / f), pos, tag, txt) for f, pos, tag, txt in CAMPANA]
+    if any(b for b, *_ in fotos):
+        st.markdown("#### Así se vería la campaña «Pana de verdad»")
+        st.caption("Bocetos de cada recomendación: un banco cercano, que atiende a la primera y que usa "
+                   "la data para ofrecer lo que cada pana necesita. Imágenes generadas con IA, solo de referencia.")
+        cols = st.columns(4)
+        for col, (b, pos, tag, txt) in zip(cols, fotos):
+            if b:
+                col.markdown(f"<div class='foto-camp'><img src='data:image/jpeg;base64,{b}' "
+                             f"style='object-position:{pos}'><div class='foto-tag'>{tag}</div>"
+                             f"<div class='foto-txt'>{txt}</div></div>", unsafe_allow_html=True)
+
