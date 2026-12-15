@@ -1048,7 +1048,7 @@ with t5:
             "piloto y compararlo con uno sin campaña.")
 
     # Moodboard de la campaña (imágenes generadas con IA, carpeta img/)
-    CAMPANA = [("Café quiteño al atardecer.png", "center", "01 · Campaña", "«En Pana Bank no eres un número, eres un pana.»"),
+    CAMPANA = [("campana_cafe.png", "center", "01 · Campaña", "«En Pana Bank no eres un número, eres un pana.»"),
                ("tarjeta cajon.png", "center", "01 · Campaña", "«¿Tu tarjeta está en el cajón? Sácala, tenemos algo para ti.»"),
                ("Agente sonriente de Pana Bank.png", "68% center", "02 · Servicio", "«A la primera, como un buen pana.»"),
                ("uso de datos.png", "center", "03 · Data", "«Te conocemos: te ofrecemos lo que sí usas.»")]
